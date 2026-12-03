@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; color: #202124; background: #f8f9fa; }
+    .card { background: #fff; border: 1px solid #dadce0; border-radius: 8px; padding: 24px; margin-bottom: 20px; }
+    h2 { margin-top: 0; color: #1a73e8; }
+    .subtitle { color: #5f6368; font-size: 14px; line-height: 1.5; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border: 1px solid #e0e0e0; padding: 8px 10px; text-align: left; }
+    th { background: #f1f3f4; font-weight: 600; }
+    .num { text-align: center; font-weight: 600; }
+    .ok { color: #137333; }
+    .low { color: #b06000; }
+    .full { color: #c5221f; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    input, select { width: 100%; padding: 10px; font-size: 15px; border: 1px solid #dadce0; border-radius: 6px; box-sizing: border-box; background: #fff; }
+    input:focus, select:focus { outline: none; border-color: #1a73e8; }
+    input.upper { text-transform: uppercase; }
+    select:disabled { background: #f1f3f4; color: #80868b; }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; font-size: 14px; }
+    .checkbox-row input { width: auto; margin-top: 3px; }
+    button { background: #1a73e8; color: #fff; border: none; padding: 12px 24px; font-size: 15px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+    button:disabled { background: #9aa0a6; cursor: not-allowed; }
+    #status { margin-top: 14px; font-weight: 600; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>College of Engineering Thalassery</h2>
+    <p class="subtitle">
+      <strong>S6 B.Tech Open Elective — Final Option Registration</strong><br>
+      Allotment is based on CGPA merit and seat availability. Check live Preference-1 registrations and vacant slots below before submitting.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Course &amp; Offering Department</th>
+            <th class="num">Total Seats</th>
+            <th class="num">Registered (Pref 1)</th>
+            <th class="num">Vacant Slots</th>
+          </tr>
+        </thead>
+        <tbody id="seatTableBody">
+          <tr><td colspan="4">Loading live seat availability...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <form id="finalForm" onsubmit="handleSubmit(event)">
+      <div class="grid">
+        <div class="field">
+          <label for="fullName">Full Name *</label>
+          <input id="fullName" type="text" maxlength="100" placeholder="Enter your full name" required>
+        </div>
+        <div class="field">
+          <label for="regNo">KTU Register Number *</label>
+          <input id="regNo" class="upper" type="text" maxlength="30" placeholder="e.g., TLY24CS001" required>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="admNo">College Admission Number *</label>
+          <input id="admNo" class="upper" type="text" maxlength="30" placeholder="Enter admission number" required>
+        </div>
+        <div class="field">
+          <label for="batch">Class / Batch *</label>
+          <select id="batch" required onchange="onBatchChange()">
+            <option value="">-- Select Class / Batch --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="cgpa">Latest Published CGPA *</label>
+          <input id="cgpa" type="number" step="0.01" min="0" max="10" placeholder="e.g., 8.45" required>
+        </div>
+        <div class="field">
+          <label for="mobile">Mobile Number (WhatsApp) *</label>
+          <input id="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" title="Enter exactly 10 digits" required>
+        </div>
+      </div>
+
+      <div class="field" id="accessField" style="display:none;">
+        <label for="accessCode">Access Code *</label>
+        <input id="accessCode" type="text" placeholder="Enter the code shared by your faculty">
+      </div>
+
+      <div class="field">
+        <label for="pref1">Preference 1 (Highest Priority) *</label>
+        <select id="pref1" required disabled onchange="onPref1Change()">
+          <option value="">-- Select Class / Batch First --</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="pref2">Preference 2 *</label>
+        <select id="pref2" required disabled onchange="onPref2Change()">
+          <option value="">-- Select Preference 1 First --</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="pref3">Preference 3 *</label>
+        <select id="pref3" required disabled onchange="updateSubmitState()">
+          <option value="">-- Select Preference 2 First --</option>
+        </select>
+      </div>
+
+      <div class="checkbox-row">
+        <input id="confirmCheck" type="checkbox" required onchange="updateSubmitState()">
+        <label for="confirmCheck" style="font-weight: 400; margin: 0;">
+          I confirm that the CGPA and student details entered above are accurate and my 3 preferences are distinct.
+        </label>
+      </div>
+
+      <button id="submitBtn" type="submit" disabled>Submit Final Registration</button>
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <script>
+    // >>> Paste your Apps Script Web App URL (ends with /exec) here <<<
+    var API = 'https://script.google.com/macros/s/AKfycbwWZI2RQjidjlfPSmeSu5nNSvrU3FpUrt2wVfB8v36u8lOm1i_rvrXWcvH_pRiEVdWHWg/exec';
+
+    var config = null;
+    var submitting = false;
+
+    function $(id) { return document.getElementById(id); }
+
+    function loadConfig() {
+      fetch(API + (API.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.error) throw new Error(data.error);
+          config = data;
+          renderSeatTable(data.courses);
+          $('accessField').style.display = data.requiresAccessCode ? '' : 'none';
+          $('accessCode').required = !!data.requiresAccessCode;
+
+          var batchSel = $('batch');
+          var prev = batchSel.value;
+          batchSel.innerHTML = '<option value="">-- Select Class / Batch --</option>';
+          data.batches.forEach(function (b) {
+            var opt = document.createElement('option');
+            opt.value = b;
+            opt.textContent = b;
+            batchSel.appendChild(opt);
+          });
+          if (prev) batchSel.value = prev;
+        })
+        .catch(function () {
+          $('seatTableBody').innerHTML = '<tr><td colspan="4" class="full">Could not load seat availability. Please refresh the page.</td></tr>';
+        });
+    }
+
+    function renderSeatTable(courses) {
+      var tbody = $('seatTableBody');
+      tbody.innerHTML = '';
+      courses.forEach(function (c) {
+        var tr = document.createElement('tr');
+        var cls = c.vacant === 0 ? 'full' : (c.vacant <= 10 ? 'low' : 'ok');
+        [[c.name, ''], [c.maxSeats, 'num'], [c.registered, 'num'], [c.vacant, 'num ' + cls]].forEach(function (cell) {
+          var td = document.createElement('td');
+          td.textContent = cell[0];
+          if (cell[1]) td.className = cell[1];
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function populateSelect(el, items, placeholder, excludeCodes) {
+      el.innerHTML = '';
+      var def = document.createElement('option');
+      def.value = '';
+      def.textContent = placeholder;
+      el.appendChild(def);
+
+      var excluded = excludeCodes || [];
+      var count = 0;
+      items.forEach(function (item) {
+        if (excluded.indexOf(item.code) === -1) {
+          var opt = document.createElement('option');
+          opt.value = item.code;
+          opt.textContent = item.displayLabel;
+          el.appendChild(opt);
+          count++;
+        }
+      });
+      el.disabled = count === 0;
+    }
+
+    function onBatchChange() {
+      var batch = $('batch').value;
+      populateSelect($('pref2'), [], '-- Select Preference 1 First --', []);
+      populateSelect($('pref3'), [], '-- Select Preference 2 First --', []);
+      updateSubmitState();
+
+      if (!batch || !config) {
+        populateSelect($('pref1'), [], '-- Select Class / Batch First --', []);
+        return;
+      }
+      populateSelect($('pref1'), config.eligibilityByBatch[batch], '-- Choose Preference 1 --', []);
+    }
+
+    function onPref1Change() {
+      var batch = $('batch').value;
+      var c1 = $('pref1').value;
+
+      populateSelect($('pref3'), [], '-- Select Preference 2 First --', []);
+      updateSubmitState();
+
+      if (!c1) {
+        populateSelect($('pref2'), [], '-- Select Preference 1 First --', []);
+        return;
+      }
+      populateSelect($('pref2'), config.eligibilityByBatch[batch], '-- Choose Preference 2 --', [c1]);
+    }
+
+    function onPref2Change() {
+      var batch = $('batch').value;
+      var c1 = $('pref1').value;
+      var c2 = $('pref2').value;
+
+      updateSubmitState();
+
+      if (!c2) {
+        populateSelect($('pref3'), [], '-- Select Preference 2 First --', []);
+        return;
+      }
+      populateSelect($('pref3'), config.eligibilityByBatch[batch], '-- Choose Preference 3 --', [c1, c2]);
+    }
+
+    function updateSubmitState() {
+      var ready = $('pref3').value && $('confirmCheck').checked && !submitting;
+      $('submitBtn').disabled = !ready;
+    }
+
+    // Normalise KTU Register / Admission numbers to uppercase as typed; digits only for mobile
+    $('regNo').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+    $('admNo').addEventListener('input', function () { this.value = this.value.toUpperCase(); });
+    $('mobile').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      if (submitting) return;           // blocks double-clicks / double-Enter
+      submitting = true;
+
+      var status = $('status');
+      $('submitBtn').disabled = true;
+      status.style.color = '#202124';
+      status.textContent = 'Submitting final registration...';
+
+      var payload = {
+        fullName: $('fullName').value,
+        regNo: $('regNo').value.toUpperCase(),
+        admNo: $('admNo').value.toUpperCase(),
+        batch: $('batch').value,
+        cgpa: $('cgpa').value,
+        mobile: $('mobile').value,
+        pref1: $('pref1').value,        // course codes; server builds clean names
+        pref2: $('pref2').value,
+        pref3: $('pref3').value,
+        accessCode: $('accessCode').value
+      };
+
+      fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },  // simple request: no CORS preflight
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.message || 'Submission failed.');
+          submitting = false;
+          status.style.color = '#137333';
+          status.textContent = res.message;
+          $('finalForm').reset();
+          onBatchChange();
+          loadConfig();                 // refresh live seat table immediately
+        })
+        .catch(function (err) {
+          submitting = false;
+          status.style.color = '#c5221f';
+          status.textContent = (err && err.message ? err.message : 'Submission failed.').replace(/^Error:\s*/, '');
+          updateSubmitState();
+          loadConfig();
+        });
+    }
+
+    loadConfig();
+  </script>
+</body>
+</html>
