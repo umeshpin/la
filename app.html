@@ -60,27 +60,21 @@
 
   <div class="card">
     <form id="finalForm" onsubmit="handleSubmit(event)">
+      <div class="field">
+        <label for="fullName">Full Name *</label>
+        <input id="fullName" type="text" maxlength="100" placeholder="Enter your full name" required>
+      </div>
+
       <div class="grid">
-        <div class="field">
-          <label for="fullName">Full Name *</label>
-          <input id="fullName" type="text" maxlength="100" placeholder="Enter your full name" required>
-        </div>
         <div class="field">
           <label for="batch">Class / Batch *</label>
           <select id="batch" required onchange="onBatchChange()">
             <option value="">-- Select Class / Batch --</option>
           </select>
         </div>
-      </div>
-
-      <div class="grid">
         <div class="field">
           <label for="rollNo">Class Roll Number *</label>
           <input id="rollNo" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="e.g., 1, 2, 3" title="Enter your class roll number (digits only)" required>
-        </div>
-        <div class="field">
-          <label for="mobile">Mobile Number (WhatsApp) *</label>
-          <input id="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" title="Enter exactly 10 digits" required>
         </div>
       </div>
 
@@ -124,7 +118,7 @@
 
   <script>
     // >>> Paste your Apps Script Web App URL (ends with /exec) here <<<
-    var API = 'https://script.google.com/macros/s/AKfycbwWZI2RQjidjlfPSmeSu5nNSvrU3FpUrt2wVfB8v36u8lOm1i_rvrXWcvH_pRiEVdWHWg/exec';
+    var API = 'https://script.google.com/macros/s/AKfycbxK41PpukGrN6tEMzGOWWNAn5Dg0BMvk_6v7CNS5-22DrrkQnSXjHI4EuQc13JGxdxjHQ/exec';
 
     var config = null;
     var submitting = false;
@@ -240,9 +234,8 @@
       $('submitBtn').disabled = !ready;
     }
 
-    // Digits only for roll number and mobile
+    // Digits only for roll number
     $('rollNo').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 3); });
-    $('mobile').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
 
     function handleSubmit(e) {
       e.preventDefault();
@@ -258,7 +251,6 @@
         fullName: $('fullName').value,
         batch: $('batch').value,
         rollNo: $('rollNo').value,
-        mobile: $('mobile').value,
         pref1: $('pref1').value,        // course codes; server builds clean names
         pref2: $('pref2').value,
         pref3: $('pref3').value,
